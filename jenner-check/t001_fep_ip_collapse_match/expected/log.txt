@@ -1,0 +1,105 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Mock tables standing in for the Oracle schemas pme_reports / pme_bho, same column names as the query uses */
+5          libname PME_BHO ".";
+NOTE: Library PME_BHO assigned path=..
+6          libname PME_DAT ".";
+NOTE: Library PME_DAT assigned path=..
+7          libname Fep_ip ".";
+NOTE: Library FEP_IP assigned path=..
+8
+9          data PME_DAT.FEP_COHORT_2013_19;
+10           length RECIPIENT_ID_1010 $8;
+11           input RECIPIENT_ID_1010 $;
+12           datalines;
+17         ;
+18         run;
+
+NOTE: The data set PME_DAT.FEP_COHORT_2013_19 has 4 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19
+20         data PME_BHO.ip_collapse_2010_cur;
+21           length RECIPIENT_ID $8 INPT_TYPE $10;
+22           input RECIPIENT_ID $ INPT_TYPE $ d1 : date9. d2 : date9.;
+23           date_inpt_beg = dhms(d1,0,0,0);
+24           date_inpt_end = dhms(d2,0,0,0);
+25           format date_inpt_beg date_inpt_end datetime20.;
+26           drop d1 d2;
+27           datalines;
+36         ;
+37         run;
+
+NOTE: The data set PME_BHO.IP_COLLAPSE_2010_CUR has 8 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+38
+39         /* ---- Original program ---- */
+40         proc sql;
+41         CREATE TABLE Fep_ip.FEP_cohort_IP_Collapse_match AS
+42         SELECT A.RECIPIENT_ID_1010, B.date_inpt_beg, B.date_inpt_end, B.inpt_type, (CASE
+43         		WHEN B.INPT_TYPE IN ('MH_28','MH_31','MH_OTH','MH_SPC') THEN 'Psych Inpatient'
+44         		WHEN B.INPT_TYPE IN ('NON-BH') THEN 'Non-BH Inpatient'
+45         		WHEN B.INPT_TYPE IN ('SUD_Detox','SUD_Rehab') THEN 'SUD Inpatient'
+46         		WHEN B.INPT_TYPE IN ('SUD_ZGen') THEN 'BH Inpatient'
+47         		ELSE ''
+48         		END
+49                 ) as SERV_GRP2,(CASE
+50         		WHEN B.INPT_TYPE IN ('MH_SPC') THEN 1
+51         		ELSE .
+52         		END) as FLAG_MH_SPC
+53         FROM PME_dat.FEP_COHORT_2013_19 A LEFT JOIN pme_bho.ip_collapse_2010_cur B
+54         ON A.RECIPIENT_ID_1010=B.RECIPIENT_ID
+55         WHERE YEAR(DATEPART(DATE_INPT_BEG))>=2013 AND
+56               B.INPT_TYPE IN ('MH_28','MH_31','MH_OTH','MH_SPC','NON-BH','SUD_Detox','SUD_Rehab','SUD_ZGen')
+57         ORDER BY A.RECIPIENT_ID_1010, B.date_inpt_beg, B.date_inpt_end;
+58         quit;
+NOTE: Table FEP_IP.FEP_COHORT_IP_COLLAPSE_MATCH created, with 5 rows and 6 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+59
+60         proc sql;
+61         select * from pme_bho.ip_collapse_2010_cur
+62         where recipient_id in ('AC04554H')
+63         order by date_inpt_beg;
+64         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+65
+66         proc sql;
+67         select distinct(SERV_GRP2) from
+68         Fep_ip.FEP_cohort_IP_Collapse_match
+69         ;
+70         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+71
+72         proc sql;
+73         select * from
+74         Fep_ip.FEP_cohort_IP_Collapse_match
+75         where recipient_id_1010 in ('AC04554H')
+76         ;
+77         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
