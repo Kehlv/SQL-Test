@@ -1,0 +1,22 @@
+                                                   The Jenner System               07:53 Sunday, December 13, 2026     1
+
+RECIPIENT_ID  INPT_TYPE          date_inpt_beg         date_inpt_end
+--------------------------------------------------------------------
+AC04554H      NON-BH        01JAN2012:00:00:00    05JAN2012:00:00:00
+AC04554H      MH_28         05MAR2013:00:00:00    12MAR2013:00:00:00
+AC04554H      MH_SPC        10JUN2014:00:00:00    20JUN2014:00:00:00
+                                                   The Jenner System               07:53 Sunday, December 13, 2026     2
+
+SERV_GRP2
+----------------
+BH Inpatient
+Non-BH Inpatient
+Psych Inpatient
+SUD Inpatient
+                                                   The Jenner System               07:53 Sunday, December 13, 2026     3
+
+RECIPIENT_ID_1010         date_inpt_beg         date_inpt_end  INPT_TYPE   SERV_GRP2         FLAG_MH_SPC
+--------------------------------------------------------------------------------------------------------
+AC04554H             05MAR2013:00:00:00    12MAR2013:00:00:00  MH_28       Psych Inpatient             .
+AC04554H             10JUN2014:00:00:00    20JUN2014:00:00:00  MH_SPC      Psych Inpatient             1
+
